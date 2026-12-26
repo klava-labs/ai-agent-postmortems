@@ -120,7 +120,7 @@ The tests hurt most: 43 out of 43 were green. They checked a bare "PASS", and th
 
 **What it was.** The restart waited up to 120 seconds for her to finish her current work, and if that didn't happen, it was cancelled. Her heavy tasks usually took almost five minutes. She also ordered the restart from inside such a task, so she was the one holding it up. Nobody told her about the cancellation.
 
-In two days there were 21 attempts, and 3 of them failed this way. She wasn't lying. She had no way to know.
+In two days there were 21 attempts, and 3 of them failed this way. She had no way to know about the cancellation. She wasn't blameless either: once she told me the request had been picked up without checking, and later admitted it.
 
 **Lesson.** Before asking why the model lies, check whether it could have known the truth.
 
