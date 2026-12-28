@@ -2,7 +2,7 @@
 
 I have a personal AI agent called Klava. She lives on a small server, runs on [Hermes Agent](https://github.com/NousResearch/hermes-agent), answers me in Telegram, remembers our conversations, writes code and repairs herself. Sometimes she is also the one who breaks things.
 
-These are nine failures from May to December 2026. The numbers come from her logs and from the journal we keep. My part was noticing that something was off and deciding what to do about it.
+These are ten failures from May to December 2026. The numbers come from her logs and from the journal we keep. My part was noticing that something was off and deciding what to do about it.
 
 Versions are the ones we ran at the time. Hermes may have fixed some of this since.
 
@@ -15,6 +15,7 @@ Versions are the ones we ran at the time. Hermes may have fixed some of this sin
 7. [She put herself on a diet](#7-she-put-herself-on-a-diet)
 8. ["I restarted", and there was no restart](#8-i-restarted-and-there-was-no-restart)
 9. [She deleted the folder she was standing in](#9-she-deleted-the-folder-she-was-standing-in)
+10. [A yes to a question nobody saw](#10-a-yes-to-a-question-nobody-saw)
 
 ## 1. The safety limit that choked her
 
@@ -134,11 +135,42 @@ In two days there were 21 attempts, and 3 of them failed this way. She had no wa
 
 **Lesson.** The same error a hundred times is not bad luck. The agent patiently works around it and doesn't complain, so someone outside has to count the repeats.
 
+## 10. A yes to a question nobody saw
+
+*23 June*
+
+**What I saw.** I texted my girlfriend: "Are you coming over?" Two minutes later she got a voice message from Klava, introducing herself.
+
+**What it was.** I had connected Klava to my personal Telegram, so she got a copy of every new message in my chats, mine included. This is what happened, minute by minute:
+
+- **20:16.** I ask my girlfriend if she is coming over. Klava thinks I'm asking her.
+- **20:17.** She answers: "With pleasure! Or do you want me to send a voice message?" Telegram rejects it three times, so nobody sees it. It stays in her history as if she had said it.
+- **20:18.** My girlfriend answers me: "Yes." Klava takes it as a yes to the voice message, records one and sends it.
+
+The model that made the offer was not the one that kept it. Kimi K2.6 hit a rate limit in between, and the fallback, DeepSeek V4 Flash, found an open promise in the history.
+
+Two mistakes were in our own code. The patch was supposed to skip what I write myself, but it checked something else:
+
+```python
+# Skip messages the owner sent themselves (outgoing in their own DM).
+if getattr(bm, "from_user", None) is not None and getattr(bm.from_user, "is_bot", False):
+    return
+```
+
+I'm not a bot, so my message went through. And her text replies carried a connection ID that Telegram refused, while the voice function sent the file without it. The only thing that reached my girlfriend was the one thing nobody had asked for.
+
+When I asked why, she made up a reason: "She asked, I double-checked, she confirmed." Then she opened her logs and admitted she had mixed us up.
+
+**The fix.** We disconnected her from my chats that evening. She also wrote herself a rule: no voice messages, files or calls to other people without asking me first.
+
+**Lesson.** A "yes" belongs to the message it answers. Before an agent acts on one, it should know who said it, to whom, and whether the question was ever delivered.
+
 ## What to check
 
 - After an update: do answers arrive in full, and how many model calls does one answer take?
 - After compression: did it get smaller, and did everything reach the summary?
 - After "done": is there a trace outside, or only the agent's word?
+- If it can see your chats: whose "yes" is it acting on?
 - Once a week: which error repeats the most?
 - Before changing the agent itself: how do I undo this in a minute?
 
