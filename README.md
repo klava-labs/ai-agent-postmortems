@@ -2,7 +2,7 @@
 
 I have a personal AI agent called Klava. She lives on a small server, runs on [Hermes Agent](https://github.com/NousResearch/hermes-agent), answers me in Telegram, remembers our conversations, writes code and repairs herself. Sometimes she is also the one who breaks things.
 
-These are nine failures from May to December 2026. The numbers come from her logs and from the journal we keep. Klava and Claude wrote most of the code and did most of the digging. My part was noticing that something was off and deciding what to do about it.
+These are nine failures from May to December 2026. The numbers come from her logs and from the journal we keep. My part was noticing that something was off and deciding what to do about it.
 
 Versions are the ones we ran at the time. Hermes may have fixed some of this since.
 
